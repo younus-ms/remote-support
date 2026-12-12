@@ -1,0 +1,37 @@
+  PASS  server boots and creates first-run accounts
+  PASS  admin login works
+  PASS  admin can change settings
+  PASS  client receives a session code
+  PASS  session code is displayed on the client
+  PASS  technician can sign in
+  PASS  wrong session code is rejected
+  PASS  client is asked to approve, and sees the technician name and IP
+  PASS  session goes live after the client approves
+  PASS  technician receives real screen frames
+  PASS  frame rate is reported to the technician
+  PASS  mouse movement is relayed to the client screen
+  PASS  mouse click is relayed and handled by the client
+  PASS  keyboard input is relayed to the client
+  PASS  clipboard text reaches the client
+  PASS  file transfer reaches the client
+  PASS  billing ticks and shows on the technician console
+  PASS  ending the session produces an invoice
+  PASS  session history records frames and duration
+  PASS  log contains the session lifecycle
+  PASS  log hash chain verifies
+  PASS  CSV export works
+  PASS  JSONL export works
+  PASS  permissions the client denied are not granted
+  PASS  clipboard is blocked when the client did not allow it
+  PASS  admin log viewer renders rows
+  PASS  card generator produces a signed batch
+  PASS  signed batch imports into the server
+  PASS  card redemption adds balance
+  PASS  the same card cannot be redeemed twice
+  PASS  a tampered batch is rejected
+  PASS  login rate limiting kicks in
+  PASS  server errors carry Arabic and English text
+
+================ RESULT ================
+passed: 33   failed: 0
+screenshots: /tmp/rs-shots
