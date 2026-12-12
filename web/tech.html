@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RemoteSupport — لوحة الفني</title>
+<link rel="stylesheet" href="/common.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    <span data-i18n="app_name">دعم فني عن بُعد</span>
+    <small data-i18n="welcome_tech">لوحة الفني</small>
+  </div>
+  <span id="connPill" class="pill" data-i18n="not_live">غير متصل</span>
+  <div class="spacer"></div>
+  <span id="balancePill" class="pill hidden"></span>
+  <button type="button" data-lang-btn class="small">English</button>
+  <button type="button" id="signOutBtn" class="small ghost hidden" data-i18n="sign_out">خروج</button>
+</header>
+
+<!-- sign in -->
+<section id="loginView" class="login-wrap">
+  <form id="loginForm" class="card login-box stack">
+    <h2 class="section-title" data-i18n="sign_in">تسجيل الدخول</h2>
+    <label class="field"><span data-i18n="username">اسم المستخدم</span>
+      <input id="loginUser" autocomplete="username" required />
+    </label>
+    <label class="field"><span data-i18n="password">كلمة المرور</span>
+      <input id="loginPass" type="password" autocomplete="current-password" required />
+    </label>
+    <button class="primary" type="submit" data-i18n="sign_in">تسجيل الدخول</button>
+    <p class="small-note" id="loginError"></p>
+  </form>
+</section>
+
+<!-- console -->
+<section id="consoleView" class="console hidden">
+  <div class="stack" style="min-width:0; display:flex; flex-direction:column;">
+    <div class="viewer" id="viewer">
+      <div class="placeholder" id="viewerPlaceholder">
+        <div id="connectBox" class="stack" style="max-width:420px">
+          <p data-i18n="code_hint" class="muted" style="margin:0 0 8px"></p>
+          <input id="codeInput" class="code-box" maxlength="14" placeholder="XXXX-XXXX-XXXX" dir="ltr" autocomplete="off" />
+          <button class="primary" id="connectBtn" data-i18n="connect">اتصال</button>
+          <p class="small-note" id="connectMsg"></p>
+        </div>
+        <div id="waitingBox" class="hidden stack">
+          <span class="pill warn" data-i18n="waiting_approval">في انتظار موافقة العميل على الاتصال</span>
+          <p class="small-note" data-i18n="waiting_note"></p>
+          <button class="ghost" id="cancelWaitBtn" data-i18n="disconnect">إنهاء الجلسة</button>
+        </div>
+        <div id="noSignalBox" class="hidden" data-i18n="no_signal">لا توجد صورة بعد</div>
+      </div>
+      <canvas id="screen" class="hidden" tabindex="0"></canvas>
+    </div>
+    <div class="toolbar">
+      <button type="button" id="controlBtn" class="primary" disabled data-i18n="control_off">التحكم موقوف</button>
+      <button type="button" id="fsBtn" class="small" data-i18n="fullscreen">ملء الشاشة</button>
+      <span class="pill" id="statsPill">0 fps</span>
+      <span class="pill" id="clockPill">00:00</span>
+      <div class="spacer"></div>
+      <button type="button" id="endBtn" class="danger" disabled data-i18n="end_session">إنهاء الجلسة</button>
+    </div>
+  </div>
+
+  <aside class="side">
+    <div class="card stack">
+      <h3 class="section-title" data-i18n="live">الجلسة شغّالة</h3>
+      <div class="stat-grid">
+        <div><b data-i18n="client_name">العميل</b><span id="infoClient">-</span></div>
+        <div><b data-i18n="machine">الجهاز</b><span id="infoMachine">-</span></div>
+        <div><b data-i18n="rate">سعر الدقيقة</b><span id="infoRate">-</span></div>
+        <div><b data-i18n="billed">المحسوب</b><span id="infoBilled">-</span></div>
+      </div>
+      <div>
+        <div class="small-note" style="margin-bottom:6px" data-i18n="perms">الصلاحيات الممنوحة</div>
+        <div class="perm-list" id="permList"></div>
+      </div>
+    </div>
+
+    <div class="card stack">
+      <h3 class="section-title" data-i18n="clipboard">الحافظة</h3>
+      <textarea id="clipBox" rows="3" data-i18n-placeholder="paste_box"></textarea>
+      <div class="row">
+        <button type="button" class="small" id="clipSendBtn" data-i18n="send_clipboard">إرسال</button>
+        <button type="button" class="small" id="clipGetBtn" data-i18n="get_clipboard">قراءة</button>
+      </div>
+      <label class="field" style="margin:0">
+        <span data-i18n="send_key_text">كتابة نص عند مؤشر العميل</span>
+        <input id="typeBox" placeholder="مرحبا" />
+      </label>
+      <button type="button" class="small" id="typeSendBtn" data-i18n="send_text">إرسال النص</button>
+    </div>
+
+    <div class="card stack">
+      <h3 class="section-title" data-i18n="file_transfer">نقل ملف</h3>
+      <input type="file" id="fileInput" />
+      <button type="button" class="small" id="fileSendBtn" data-i18n="send_file">إرسال الملف</button>
+      <div class="small-note" id="fileStatus"></div>
+      <div id="fileProgressWrap" class="hidden" style="background:#0b141c;border-radius:6px;overflow:hidden;height:8px">
+        <div id="fileProgress" style="height:8px;width:0;background:var(--accent)"></div>
+      </div>
+    </div>
+
+    <div class="card stack">
+      <h3 class="section-title" data-i18n="redeem_card">شحن بكارت</h3>
+      <input id="cardInput" class="mono" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" dir="ltr" />
+      <button type="button" class="small" id="redeemBtn" data-i18n="redeem">شحن</button>
+      <div class="small-note" id="cardMsg"></div>
+    </div>
+  </aside>
+</section>
+
+<script src="/i18n.js"></script>
+<script src="/tech.js"></script>
+</body>
+</html>
