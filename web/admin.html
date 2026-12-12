@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RemoteSupport — الإدارة</title>
+<link rel="stylesheet" href="/common.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    <span data-i18n="app_name">دعم فني عن بُعد</span>
+    <small data-i18n="welcome_admin">لوحة الإدارة</small>
+  </div>
+  <span id="whoPill" class="pill hidden"></span>
+  <div class="spacer"></div>
+  <button type="button" data-lang-btn class="small">English</button>
+  <button type="button" id="signOutBtn" class="small ghost hidden" data-i18n="sign_out">خروج</button>
+</header>
+
+<section id="loginView" class="login-wrap">
+  <form id="loginForm" class="card login-box stack">
+    <h2 class="section-title" data-i18n="sign_in">تسجيل الدخول</h2>
+    <label class="field"><span data-i18n="username">اسم المستخدم</span>
+      <input id="loginUser" autocomplete="username" required />
+    </label>
+    <label class="field"><span data-i18n="password">كلمة المرور</span>
+      <input id="loginPass" type="password" autocomplete="current-password" required />
+    </label>
+    <button class="primary" type="submit" data-i18n="sign_in">تسجيل الدخول</button>
+    <p class="small-note" id="loginError"></p>
+  </form>
+</section>
+
+<section id="adminView" class="admin hidden">
+  <nav class="tabs" id="tabs">
+    <button data-tab="dashboard" class="active" data-i18n="dashboard">نظرة عامة</button>
+    <button data-tab="accounts" data-i18n="accounts">الحسابات</button>
+    <button data-tab="cards" data-i18n="cards">الكروت</button>
+    <button data-tab="sessions" data-i18n="sessions">الجلسات</button>
+    <button data-tab="invoices" data-i18n="invoices">الفواتير</button>
+    <button data-tab="logs" data-i18n="logs">السجل</button>
+    <button data-tab="settings" data-i18n="settings">الإعدادات</button>
+  </nav>
+
+  <div class="tab-body">
+    <!-- dashboard -->
+    <div data-panel="dashboard">
+      <div class="kpi-row" id="kpis"></div>
+      <div class="card">
+        <h3 class="section-title" data-i18n="live_sessions">جلسات شغّالة</h3>
+        <table><thead><tr>
+          <th data-i18n="code">الكود</th><th data-i18n="state">الحالة</th>
+          <th data-i18n="client">العميل</th><th data-i18n="tech">الفني</th>
+          <th data-i18n="time">الوقت</th>
+        </tr></thead><tbody id="liveRows"></tbody></table>
+      </div>
+    </div>
+
+    <!-- accounts -->
+    <div data-panel="accounts" class="hidden">
+      <div class="card stack" style="margin-bottom:16px">
+        <h3 class="section-title" data-i18n="create_account">إنشاء حساب</h3>
+        <div class="row">
+          <label class="field grow" style="margin:0"><span data-i18n="username">اسم المستخدم</span><input id="newUser" /></label>
+          <label class="field grow" style="margin:0"><span data-i18n="password">كلمة المرور</span><input id="newPass" /></label>
+          <label class="field grow" style="margin:0"><span data-i18n="name">الاسم</span><input id="newName" /></label>
+          <label class="field" style="margin:0"><span data-i18n="role">النوع</span>
+            <select id="newRole"><option value="tech">tech</option><option value="admin">admin</option></select>
+          </label>
+          <label class="field" style="margin:0;width:120px"><span data-i18n="balance_col">الرصيد</span><input id="newBalance" type="number" value="0" /></label>
+          <button class="primary" id="createAccBtn" data-i18n="create_account">إنشاء حساب</button>
+        </div>
+        <p class="small-note" id="accMsg"></p>
+      </div>
+      <div class="card">
+        <table><thead><tr>
+          <th data-i18n="username">اسم المستخدم</th><th data-i18n="name">الاسم</th><th data-i18n="role">النوع</th>
+          <th data-i18n="balance_col">الرصيد</th><th data-i18n="rate">سعر الدقيقة</th><th data-i18n="actions">إجراءات</th>
+        </tr></thead><tbody id="accRows"></tbody></table>
+      </div>
+    </div>
+
+    <!-- cards -->
+    <div data-panel="cards" class="hidden">
+      <div class="kpi-row" id="cardKpis"></div>
+      <div class="card stack" style="margin-bottom:16px">
+        <h3 class="section-title" data-i18n="import_batch">استيراد دفعة كروت</h3>
+        <p class="small-note" data-i18n="import_note"></p>
+        <input type="file" id="batchFile" accept=".json,application/json" />
+        <button class="primary" id="importBtn" data-i18n="import_batch">استيراد</button>
+        <p class="small-note" id="importMsg"></p>
+      </div>
+      <div class="card">
+        <table><thead><tr>
+          <th data-i18n="batch">دفعة</th><th data-i18n="total">الإجمالي</th>
+          <th data-i18n="imported">تم الاستيراد</th><th data-i18n="rejected">مرفوض</th>
+          <th data-i18n="value">القيمة</th><th data-i18n="date">التاريخ</th>
+        </tr></thead><tbody id="batchRows"></tbody></table>
+      </div>
+    </div>
+
+    <!-- sessions -->
+    <div data-panel="sessions" class="hidden">
+      <div class="card">
+        <table><thead><tr>
+          <th data-i18n="code">الكود</th><th data-i18n="client">العميل</th><th data-i18n="tech">الفني</th>
+          <th data-i18n="duration">المدة</th><th data-i18n="amount">المبلغ</th><th data-i18n="reason">السبب</th>
+          <th data-i18n="date">التاريخ</th>
+        </tr></thead><tbody id="sessionRows"></tbody></table>
+      </div>
+    </div>
+
+    <!-- invoices -->
+    <div data-panel="invoices" class="hidden">
+      <div class="card">
+        <table><thead><tr>
+          <th data-i18n="invoice_no">رقم الفاتورة</th><th data-i18n="tech">الفني</th>
+          <th data-i18n="minutes">دقيقة</th><th data-i18n="amount">المبلغ</th><th data-i18n="date">التاريخ</th>
+        </tr></thead><tbody id="invoiceRows"></tbody></table>
+      </div>
+    </div>
+
+    <!-- logs -->
+    <div data-panel="logs" class="hidden">
+      <div class="card stack" style="margin-bottom:14px">
+        <div class="row">
+          <label class="field" style="margin:0"><span data-i18n="event">الحدث</span><input id="logEvent" placeholder="session.started" /></label>
+          <label class="field" style="margin:0"><span data-i18n="severity">الخطورة</span>
+            <select id="logSeverity"><option value="">-</option><option>info</option><option>warn</option><option>error</option><option>critical</option></select>
+          </label>
+          <label class="field" style="margin:0"><span data-i18n="search">بحث</span><input id="logSearch" /></label>
+          <button id="logRefresh" data-i18n="refresh">تحديث</button>
+          <button id="logExportCsv" data-i18n="export_csv">CSV</button>
+          <button id="logExportJsonl" data-i18n="export_jsonl">JSONL</button>
+          <button id="logVerify" data-i18n="verify_chain">فحص سلامة السجل</button>
+        </div>
+        <p class="small-note" id="logMsg"></p>
+      </div>
+      <div class="card" style="overflow:auto">
+        <table><thead><tr>
+          <th>#</th><th data-i18n="time">الوقت</th><th data-i18n="event">الحدث</th>
+          <th data-i18n="severity">الخطورة</th><th data-i18n="actor">المستخدم</th><th data-i18n="ip">IP</th>
+          <th data-i18n="details">التفاصيل</th>
+        </tr></thead><tbody id="logRows"></tbody></table>
+      </div>
+    </div>
+
+    <!-- settings -->
+    <div data-panel="settings" class="hidden">
+      <div class="card">
+        <div class="row" style="align-items:flex-start">
+          <div class="grow stack">
+            <label class="field"><span data-i18n="default_lang">اللغة الافتراضية</span>
+              <select id="setLang"><option value="ar">العربية</option><option value="en">English</option></select></label>
+            <label class="field"><span data-i18n="currency">العملة</span><input id="setCurrency" /></label>
+            <label class="field"><span data-i18n="rate_per_minute">سعر الدقيقة</span><input id="setRate" type="number" step="0.5" /></label>
+            <label class="field"><span data-i18n="tick_seconds">مدة دورة الحساب</span><input id="setTick" type="number" /></label>
+          </div>
+          <div class="grow stack">
+            <label class="field"><span data-i18n="request_timeout">مهلة موافقة العميل</span><input id="setRequestTimeout" type="number" /></label>
+            <label class="field"><span data-i18n="idle_timeout">إنهاء الجلسة عند الخمول</span><input id="setIdle" type="number" /></label>
+            <label class="field"><span data-i18n="max_attempts">أقصى محاولات كود خاطئ</span><input id="setAttempts" type="number" /></label>
+            <label class="field"><span data-i18n="block_minutes">مدة الحجب</span><input id="setBlock" type="number" /></label>
+          </div>
+          <div class="grow stack">
+            <label class="field"><span data-i18n="frame_fps">معدل الإطارات</span><input id="setFps" type="number" /></label>
+            <label class="field"><span data-i18n="frame_width">أقصى عرض للصورة</span><input id="setWidth" type="number" /></label>
+            <label class="row" style="margin-bottom:12px"><input type="checkbox" id="setClipboard" style="width:auto" /><span data-i18n="allow_clipboard">السماح بالحافظة</span></label>
+            <label class="row" style="margin-bottom:12px"><input type="checkbox" id="setFiles" style="width:auto" /><span data-i18n="allow_files">السماح بنقل الملفات</span></label>
+          </div>
+        </div>
+        <button class="primary" id="saveSettings" data-i18n="save">حفظ</button>
+        <p class="small-note" id="settingsMsg"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="/i18n.js"></script>
+<script src="/admin.js"></script>
+</body>
+</html>
