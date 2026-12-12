@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RemoteSupport — جهاز العميل (محاكاة)</title>
+<link rel="stylesheet" href="/common.css" />
+<style>
+  .demo-layout { flex: 1; display: grid; grid-template-columns: 1fr 340px; gap: 14px; padding: 14px; min-height: 0; }
+  @media (max-width: 1000px) { .demo-layout { grid-template-columns: 1fr; } }
+  .screen-frame { background: #05090d; border: 1px solid var(--line); border-radius: var(--radius); }
+  .screen-frame { position: relative; height: calc(100vh - 220px); min-height: 320px; }
+  .screen-frame canvas { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); object-fit: contain; display: block; border-radius: 6px; }
+  .share-banner { background: #3a1414; border: 1px solid #7d2626; color: #ffd9d9; padding: 8px 12px; border-radius: 8px; font-size: 13.5px; display: none; }
+  .share-banner.on { display: block; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .72 } }
+  .perm-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13.5px; }
+  .perm-row input { width: auto; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(4,8,12,.72); display: none; align-items: center; justify-content: center; z-index: 50; }
+  .modal-backdrop.on { display: flex; }
+  .modal { width: 100%; max-width: 440px; }
+  .countdown { font-size: 13px; color: var(--warn); }
+  .event-list { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: #a9bccd; max-height: 180px; overflow: auto; background: #0b141c; border-radius: 8px; padding: 8px; }
+  .event-list div { padding: 2px 0; border-bottom: 1px solid #14212c; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="dot"></span><span data-i18n="app_name">دعم فني عن بُعد</span><small>Demo client</small></div>
+  <span id="statePill" class="pill">—</span>
+  <div class="spacer"></div>
+  <button type="button" data-lang-btn class="small">English</button>
+</header>
+
+<section class="demo-layout">
+  <div class="stack" style="min-width:0">
+    <div class="share-banner" id="shareBanner"></div>
+    <div class="screen-frame">
+      <canvas id="desktop" width="960" height="540"></canvas>
+    </div>
+    <p class="small-note" id="demoNote">هذه نافذة محاكاة لسطح المكتب. برنامج Windows الحقيقي يبث الشاشة الفعلية ويتحكم فيها.</p>
+  </div>
+
+  <aside class="side">
+    <div class="card stack">
+      <div class="small-note" data-i18n="session_code">كود الجلسة</div>
+      <div class="code-box" id="codeBox">----</div>
+      <button type="button" class="small" id="copyCode" data-i18n="copy">نسخ</button>
+      <div class="small-note">أعط هذا الكود للفني. الكود صالح فقط أثناء تشغيل البرنامج.</div>
+    </div>
+
+    <div class="card stack">
+      <h3 class="section-title">الصلاحيات المسموحة</h3>
+      <label class="perm-row"><input type="checkbox" id="permView" checked /><span data-i18n="perm_view">مشاهدة الشاشة</span></label>
+      <label class="perm-row"><input type="checkbox" id="permControl" checked /><span data-i18n="perm_control">تحكم</span></label>
+      <label class="perm-row"><input type="checkbox" id="permClipboard" checked /><span data-i18n="perm_clipboard">حافظة</span></label>
+      <label class="perm-row"><input type="checkbox" id="permFiles" checked /><span data-i18n="perm_files">ملفات</span></label>
+      <button type="button" class="danger" id="endBtn" data-i18n="end_session">إنهاء الجلسة</button>
+    </div>
+
+    <div class="card stack">
+      <h3 class="section-title">أحداث الجهاز</h3>
+      <div class="event-list" id="eventList"></div>
+    </div>
+  </aside>
+</section>
+
+<div class="modal-backdrop" id="approvalBackdrop">
+  <div class="card modal stack">
+    <h3 class="section-title">طلب اتصال جديد</h3>
+    <p id="approvalText"></p>
+    <div class="small-note" id="approvalPerms"></div>
+    <div class="countdown" id="approvalCountdown"></div>
+    <div class="row">
+      <button class="primary" id="approveBtn">موافقة</button>
+      <button class="danger" id="denyBtn">رفض</button>
+    </div>
+  </div>
+</div>
+
+<script src="/i18n.js"></script>
+<script src="/demo.js"></script>
+</body>
+</html>
