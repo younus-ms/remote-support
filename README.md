@@ -44,7 +44,7 @@ node server/server.js --port 4100 --host 127.0.0.1
 
 ### الملفات الجاهزة على Drive
 
-https://drive.google.com/drive/folders/1YIaF7YydEbT2X5ljGxPdjhr4Erf7pmEt
+Packaged builds and binaries are available from the project owner.
 
 - `RemoteSupport-v1.0-source.zip` نسخة كاملة بالمصادر
 
@@ -90,6 +90,6 @@ Not tested:
 
 ### Files on Drive
 
-https://drive.google.com/drive/folders/1YIaF7YydEbT2X5ljGxPdjhr4Erf7pmEt
+Packaged builds and binaries are available from the project owner.
 
 - `RemoteSupport-v1.0-source.zip`: the full build with sources
